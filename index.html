@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2/C1 Word Formation Practice</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        p.instruction { color: #7f8c8d; margin-bottom: 20px; font-style: italic; }
+        .item { margin-bottom: 20px; line-height: 1.6; font-size: 1.1em; }
+        input[type="text"] {
+            border: none;
+            border-bottom: 2px solid #3498db;
+            padding: 5px;
+            font-size: 1em;
+            width: 150px;
+            outline: none;
+            text-align: center;
+        }
+        .buttons { margin-top: 20px; text-align: center; }
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            margin: 5px;
+            transition: 0.3s;
+        }
+        .check-btn { background-color: #27ae60; color: white; }
+        .restart-btn { background-color: #3498db; color: white; }
+        button:hover { opacity: 0.8; }
+        .feedback { font-weight: bold; margin-left: 10px; }
+        .correct { color: #27ae60; }
+        .incorrect { color: #e74c3c; }
+        #score { text-align: center; font-size: 1.2em; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Word Formation (B2/C1)</h1>
+    <p class="instruction">Complete the sentences by changing the form of the word in brackets.</p>
+    
+    <div id="quiz-area"></div>
+
+    <div class="buttons">
+        <button class="check-btn" onclick="checkAnswers()">Check Answers</button>
+        <button class="restart-btn" onclick="restartQuiz()">Restart</button>
+    </div>
+
+    <div id="score"></div>
+</div>
+
+<script>
+    const database = [
+        { s: "The (MAINTAIN) of the building is very expensive.", a: "maintenance" },
+        { s: "His (REFUSE) to cooperate surprised everyone.", a: "refusal" },
+        { s: "The (SIGNIFY) of the discovery cannot be overstated.", a: "significance" },
+        { s: "She is (DOUBT) about the success of the project.", a: "doubtful" },
+        { s: "The (STRENGTH) of the bridge was tested.", a: "strength" },
+        { s: "It was an (FORGET) experience for the whole family.", a: "unforgettable" },
+        { s: "The (GROW) of the company has been rapid.", a: "growth" },
+        { s: "He made a (REMARK) recovery after the accident.", a: "remarkable" },
+        { s: "The (EQUIP) was delivered yesterday morning.", a: "equipment" },
+        { s: "His (BEHAVE) was completely unacceptable.", a: "behaviour" },
+        { s: "There is a high (PROBABLE) that it will rain.", a: "probability" },
+        { s: "The (DEEP) of the lake is over 100 meters.", a: "depth" },
+        { s: "She has a very (IMAGINE) mind.", a: "imaginative" },
+        { s: "The (LOSE) of the documents was a disaster.", a: "loss" },
+        { s: "He is (DEPEND) on his parents for financial support.", a: "dependent" },
+        { s: "The (KNOW) he gained was invaluable.", a: "knowledge" },
+        { s: "It is (LEGAL) to drive without a license.", a: "illegal" },
+        { s: "The (SOLVE) to the problem was quite simple.", a: "solution" },
+        { s: "She was (SUCCESS) in her first attempt.", a: "successful" },
+        { s: "The (FLY) was delayed due to bad weather.", a: "flight" },
+        { s: "His (ANXIOUS) grew as the deadline approached.", a: "anxiety" },
+        { s: "The (WIDE) of the road needs to be increased.", a: "width" },
+        { s: "It was a (THOUGHT) gesture to send flowers.", a: "thoughtful" },
+        { s: "The (PROVE) of his innocence was found.", a: "proof" },
+        { s: "She made a (CHOOSE) between the two jobs.", a: "choice" },
+        { s: "The (HOT) in the room was unbearable.", a: "heat" },
+        { s: "He is a very (RELY) employee.", a: "reliable" },
+        { s: "The (LONG) of the film is three hours.", a: "length" },
+        { s: "His (FAIL) to arrive on time cost him the job.", a: "failure" },
+        { s: "The (SIGHT) of the mountains was breathtaking.", a: "sight" },
+        { s: "She is (PASSION) about environmental issues.", a: "passionate" },
+        { s: "The (DIFFER) between the two is subtle.", a: "difference" },
+        { s: "He was (AWARE) of the danger he was in.", a: "unaware" },
+        { s: "The (DESCRIBE) of the suspect was accurate.", a: "description" },
+        { s: "It was a (RELIEVE) to hear the news.", a: "relief" },
+        { s: "The (HIGH) of the tower is impressive.", a: "height" },
+        { s: "She has a (TEND) to exaggerate.", a: "tendency" },
+        { s: "The (DECIDE) was made by the committee.", a: "decision" },
+        { s: "He is (CAPABLE) of doing much better work.", a: "capable" },
+        { s: "The (ANNOUNCE) was made on the radio.", a: "announcement" },
+        { s: "She is (SENSE) to other people's feelings.", a: "sensitive" },
+        { s: "The (APPEAR) of the ghost scared them.", a: "appearance" },
+        { s: "He was (PATIENT) while waiting for the bus.", a: "impatient" },
+        { s: "The (VALUABLE) of the painting is unknown.", a: "value" },
+        { s: "She is (AMBIT) and wants to be CEO.", a: "ambitious" },
+        { s: "The (CONCLUDE) of the report was clear.", a: "conclusion" },
+        { s: "He is (HONEST) and cannot be trusted.", a: "dishonest" },
+        { s: "The (PERFORM) was enjoyed by everyone.", a: "performance" },
+        { s: "She is (SKILL) at playing the piano.", a: "skilful" },
+        { s: "The (ADMIT) fee is ten dollars.", a: "admission" },
+        { s: "He was (LUCK) to win the lottery.", a: "lucky" },
+        { s: "The (EXPLORE) of space is fascinating.", a: "exploration" },
+        { s: "She is (FRIEND) to everyone she meets.", a: "friendly" },
+        { s: "The (INVENT) of the lightbulb changed the world.", a: "invention" },
+        { s: "He is (RESPONSIBLE) for the mistake.", a: "responsible" },
+        { s: "The (DISCOVER) of penicillin was accidental.", a: "discovery" },
+        { s: "She is (CREATE) and loves to paint.", a: "creative" },
+        { s: "The (PROTECT) of the environment is vital.", a: "protection" },
+        { s: "He was (SATISFY) with the results.", a: "satisfied" },
+        { s: "The (ARRIVE) of the train was on time.", a: "arrival" }
+    ];
+
+    let currentQuestions = [];
+
+    function initQuiz() {
+        const shuffled = [...database].sort(() => 0.5 - Math.random());
+        currentQuestions = shuffled.slice(0, 5);
+        const quizArea = document.getElementById('quiz-area');
+        quizArea.innerHTML = '';
+        document.getElementById('score').innerHTML = '';
+
+        currentQuestions.forEach((item, index) => {
+            const parts = item.s.split('(');
+            const baseWord = parts[1].split(')')[0];
+            const sentenceStart = parts[0];
+            const sentenceEnd = parts[1].split(')')[1];
+
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML = `
+                ${index + 1}. ${sentenceStart}
+                <input type="text" id="input-${index}" autocomplete="off">
+                (${baseWord}) ${sentenceEnd}
+                <span id="feedback-${index}" class="feedback"></span>
+            `;
+            quizArea.appendChild(div);
+        });
+    }
+
+    function checkAnswers() {
+        let score = 0;
+        currentQuestions.forEach((item, index) => {
+            const userInput = document.getElementById(`input-${index}`).value.trim().toLowerCase();
+            const feedback = document.getElementById(`feedback-${index}`);
+            
+            if (userInput === item.a.toLowerCase()) {
+                feedback.innerHTML = '✓';
+                feedback.className = 'feedback correct';
+                score++;
+            } else {
+                feedback.innerHTML = `✗ (Correct: ${item.a})`;
+                feedback.className = 'feedback incorrect';
+            }
+        });
+        document.getElementById('score').innerHTML = `Your Score: ${score} / 5`;
+    }
+
+    function restartQuiz() {
+        initQuiz();
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
